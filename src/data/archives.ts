@@ -108,6 +108,7 @@ export const games = [
   { title: 'Finding Polka', url: 'https://www.youtube.com/live/Dl-kY5bYcBY' },
   { title: 'Firewatch', url: 'https://www.youtube.com/live/-OEVqUN7xbY?feature=share' },
   { title: 'Fling to the Finish', url: 'https://www.youtube.com/live/Oz4dta7uk4U?feature=share' },
+  { title: 'Flock Around', url: 'https://www.youtube.com/live/HA4HCU5YiCQ' },
 
   { title: 'Gartic Phone', url: 'https://youtube.com/playlist?list=PLnacVyptWBIalHB6NtzIhmPuG6rwTdfOW' },
   { title: 'Genesis Noir', url: 'https://youtube.com/playlist?list=PLnacVyptWBIYabsSDZ5bvy60UnvLxi1Tn' },
@@ -176,6 +177,7 @@ export const games = [
   { title: "A Monster's Expedition", url: 'https://youtube.com/playlist?list=PLnacVyptWBIbfRK3d-KvX5qxxf_GF8kaO' },
   { title: 'Monument Valley 3', url: 'https://youtube.com/live/D11G2YqIk-4' },
   { title: 'Moonleap', url: 'https://www.youtube.com/live/7Nchs-mJiz8' },
+  { title: 'Moss Moss', url: 'https://youtube.com/live/d0XwqQWin_w' },
   { title: 'MotionRec', url: 'https://youtube.com/playlist?list=PLnacVyptWBIa4Nf0oSNy_vieL-ZTD_tqi' },
   { title: 'Mouthwashing', url: 'https://youtube.com/live/AbJPx745l0s' },
   { title: 'My Card Is Better Than Your Card!', url: 'https://youtube.com/playlist?list=PLnacVyptWBIacpZ2A1Gzb-sgAudFPD8LN&si=4YHEZ2EvIQQn2_kE', sponsored: true },
@@ -325,6 +327,7 @@ export const games = [
   { title: 'トルービズの秘薬師', url: 'https://youtube.com/live/r53trua9Mq0' },
 
   { title: '奈落のキッチン', reading: 'ならくのきっちん', url: 'https://www.youtube.com/playlist?list=PLL066ixbchQI' },
+  { title: 'にんじんおうこく！', reading: 'にんじんおうこく', url: 'https://youtube.com/live/d0XwqQWin_w' },
 
   { title: 'バベル号ガイドブック', url: 'https://youtube.com/live/diMPbEpkkEs' },
   { title: '百獣エスケープ', reading: 'ひゃくじゅうえすけーぷ', url: 'https://youtube.com/playlist?list=PLnacVyptWBIZ1VaTz1r-ZvvYuPstCY2Td' },
