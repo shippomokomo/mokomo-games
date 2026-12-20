@@ -57,6 +57,21 @@ npm run build
 
 新しい作者IDを使う場合は、先に `src/data/artists.ts` へ作者名とアカウントURLを追加します。
 
+## 漫画を追加する
+
+漫画の画像も `public/images/illustrations/` に保存し、種類に `comic` を指定します。
+
+`作者ID_YYYYMMDD_ページ番号_comic_作品タイトル.拡張子`
+
+例：`usachanget_20261218_01_comic_週末のお出かけ.webp`
+
+- 同じ作者ID、日付、タイトルの画像を1作品にまとめます。タイトルは一覧とビューアーに表示されます。
+- ページ番号は `01` から連番にします。巻末のメモも続けて番号を付けます。
+- タイトルは全ページで同じ表記にしてください。対応形式は WebP、JPG、PNG、GIF、AVIF です。
+- 1ページ目を作品一覧の表紙に使います。
+- `comic` の画像は Illustrations と OBS スライドショーに表示されません。
+- 新しい作者は `src/data/artists.ts` に登録します。
+
 ## OBSスライドショー
 
 基本URL：`https://www.mokomo.games/slideshow/`

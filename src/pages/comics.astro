@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ComicReader from '../components/ComicReader.astro';
+import { getComicWorks } from '../utils/media';
+import { getImageDimensions } from '../utils/imageDimensions';
+
+const comics = await Promise.all(getComicWorks().map(async (work) => ({
+  ...work,
+  pages: await Promise.all(work.pages.map(async (page) => ({
+    url: page.url,
+    number: page.number,
+    ...await getImageDimensions('images/illustrations/' + page.filename),
+  }))),
+})));
+---
+
+<BaseLayout
+  title="Comics | Mokomo Games"
+  description="七宝もこも・もここの漫画作品をご紹介しています。作品を選んで1ページずつ読むことができます。"
+>
+  <h1>Comics</h1>
+  <p class="comics-intro">制作していただいた漫画作品を掲載しています！作品を選ぶと、1ページずつ読むことができます！</p>
+
+  {comics.length > 0 ? (
+    <div class="comics-grid">
+      {comics.map((work) => {
+        const artistName = work.artist?.name ?? work.artistId;
+        const cover = work.pages[0];
+        return (
+          <article class="comic-card">
+            <button
+              type="button"
+              class="comic-open"
+              data-comic-open
+              data-comic-title={work.title}
+              data-comic-artist={artistName}
+              data-comic-artist-url={work.artist?.url || undefined}
+              data-comic-pages={JSON.stringify(work.pages)}
+              aria-label={`${work.title}を読む`}
+              aria-haspopup="dialog"
+              aria-controls="comic-reader"
+            >
+              <img
+                class="comic-cover"
+                src={cover.url}
+                width={cover.width}
+                height={cover.height}
+                alt=""
+                loading="lazy"
+              />
+              <span class="comic-title">{work.title}</span>
+            </button>
+            <p class="comic-credit">
+              {work.artist?.url ? (
+                <a href={work.artist.url} target="_blank" rel="noopener noreferrer">作者：{artistName}さん</a>
+              ) : (
+                <span>作者：{artistName}さん</span>
+              )}
+            </p>
+            <p class="comic-meta">
+              <time datetime={work.dateLabel}>{work.dateLabel.replaceAll('-', '.')}</time>
+              <span aria-hidden="true">・</span>
+              <span>全{work.pages.length}ページ</span>
+            </p>
+          </article>
+        );
+      })}
+    </div>
+  ) : (
+    <p class="comics-empty">現在掲載中の漫画はありません。</p>
+  )}
+
+  <ComicReader />
+</BaseLayout>
+
+<style>
+  .comics-intro {
+    color: var(--color-text-soft);
+    margin: 0 0 2rem;
+  }
+
+  .comics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 2rem 1.75rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  .comic-card {
+    position: relative;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .comic-open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .comic-open::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  .comic-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    transition: opacity 0.15s ease;
+  }
+
+  .comic-open:hover .comic-cover {
+    opacity: 0.94;
+  }
+
+  .comic-title,
+  .comic-meta,
+  .comic-credit {
+    display: block;
+  }
+
+  .comic-title {
+    margin-top: 0.85rem;
+    color: var(--color-green-dark);
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .comic-meta {
+    margin: 0;
+    color: var(--color-text-soft);
+    font-size: 0.9rem;
+  }
+
+  .comic-credit {
+    margin: 0;
+    color: var(--color-green-dark);
+    font-size: 0.9rem;
+  }
+
+  .comic-credit a {
+    position: relative;
+    z-index: 1;
+    text-underline-offset: 0.2em;
+  }
+
+  .comics-empty {
+    color: var(--color-text-soft);
+  }
+
+  @media (max-width: 700px) {
+    .comics-grid {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    .comic-cover {
+      border-radius: 8px;
+    }
+  }
+</style>

@@ -1,0 +1,260 @@
+<dialog id="comic-reader" class="comic-reader" aria-labelledby="comic-reader-title">
+  <div class="comic-reader-header">
+    <div class="comic-reader-heading">
+      <h2 id="comic-reader-title"></h2>
+      <p class="comic-reader-credit">
+        作者：<a class="comic-reader-artist-link" target="_blank" rel="noopener noreferrer" hidden></a>
+        <span class="comic-reader-artist-name" hidden></span>
+      </p>
+    </div>
+    <div class="comic-reader-actions">
+      <button type="button" class="comic-reader-zoom" aria-pressed="false">拡大</button>
+      <button type="button" class="comic-reader-close" aria-label="漫画を閉じる">×</button>
+    </div>
+  </div>
+
+  <div class="comic-reader-stage" role="region" aria-label="漫画の表示領域" tabindex="-1">
+    <div class="comic-reader-canvas">
+      <div class="comic-reader-page">
+        <img class="comic-reader-image" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <div class="comic-reader-footer">
+    <nav class="comic-reader-nav" aria-label="漫画のページ移動">
+      <button type="button" class="comic-reader-next" aria-label="次のページ">
+        <span class="comic-reader-arrow" aria-hidden="true">‹</span>
+        <span class="comic-reader-button-label">次へ</span>
+      </button>
+      <p class="comic-reader-count" role="status" aria-live="polite" aria-atomic="true">
+        <span class="comic-reader-count-visual" aria-hidden="true"></span>
+        <span class="comic-reader-count-spoken"></span>
+      </p>
+      <button type="button" class="comic-reader-previous" aria-label="前のページ">
+        <span class="comic-reader-button-label">前へ</span>
+        <span class="comic-reader-arrow" aria-hidden="true">›</span>
+      </button>
+    </nav>
+  </div>
+</dialog>
+
+<script>
+  import { setupComicReader } from '../scripts/comicReader';
+  setupComicReader();
+</script>
+
+<style>
+  .comic-reader {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    border: 0;
+    background: rgba(0, 0, 0, 0.88);
+    color: #fff;
+    overflow: hidden;
+  }
+
+  .comic-reader[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+
+  .comic-reader::backdrop {
+    background: transparent;
+  }
+
+  .comic-reader-header,
+  .comic-reader-actions,
+  .comic-reader-footer {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .comic-reader-header {
+    justify-content: space-between;
+  }
+
+  .comic-reader-header h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+  }
+
+  .comic-reader-credit {
+    margin: 0;
+    color: #fff;
+    font-size: 0.9rem;
+  }
+
+  .comic-reader-artist-link {
+    color: #fff;
+    text-underline-offset: 0.2em;
+  }
+
+  .comic-reader button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.35rem 0.65rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .comic-reader button:hover:not(:disabled),
+  .comic-reader-zoom[aria-pressed='true'] {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .comic-reader button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .comic-reader .comic-reader-close {
+    font-size: 2.25rem;
+    line-height: 1;
+  }
+
+  .comic-reader-stage {
+    min-width: 0;
+    min-height: 0;
+    margin-inline: 4.25rem;
+    overflow: hidden;
+  }
+
+  .comic-reader-stage.is-zoomed {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .comic-reader-canvas {
+    display: grid;
+    place-items: center;
+    width: max-content;
+    min-width: 100%;
+    height: max-content;
+    min-height: 100%;
+  }
+
+  .comic-reader-page,
+  .comic-reader-image {
+    display: block;
+  }
+
+  .comic-reader-image {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+  }
+
+  .comic-reader-footer,
+  .comic-reader-nav {
+    justify-content: center;
+  }
+
+  .comic-reader-nav {
+    display: contents;
+  }
+
+  .comic-reader-count {
+    margin: 0;
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .comic-reader-next,
+  .comic-reader-previous {
+    position: absolute;
+    top: 50%;
+    flex-direction: column;
+    transform: translateY(-50%);
+  }
+
+  .comic-reader-next {
+    left: max(0.5rem, env(safe-area-inset-left));
+  }
+
+  .comic-reader-previous {
+    right: max(0.5rem, env(safe-area-inset-right));
+  }
+
+  .comic-reader-arrow {
+    font-size: 3.5rem;
+    line-height: 0.85;
+  }
+
+  .comic-reader-button-label {
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+
+  .comic-reader-count-spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :global(body.comic-reader-open) {
+    overflow: hidden;
+  }
+
+  @media (max-width: 700px) {
+    .comic-reader-header h2 {
+      font-size: 1rem;
+    }
+
+    .comic-reader-actions {
+      gap: 0.25rem;
+      flex-shrink: 0;
+    }
+
+    .comic-reader-stage {
+      margin-inline: 0;
+    }
+
+    .comic-reader-nav {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .comic-reader-next,
+    .comic-reader-previous {
+      position: static;
+      flex-direction: row;
+      gap: 0.3rem;
+      transform: none;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 999px;
+    }
+
+    .comic-reader-arrow {
+      font-size: 1.6rem;
+    }
+
+    .comic-reader-button-label {
+      font-size: 0.9rem;
+    }
+  }
+</style>

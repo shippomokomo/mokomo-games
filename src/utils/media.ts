@@ -1,4 +1,4 @@
-import { scheduleFilenamePattern, illustrationFilenamePattern } from './mediaFilenames';
+import { scheduleFilenamePattern, illustrationFilenamePattern, comicFilenamePattern } from './mediaFilenames';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { artists } from '../data/artists';
@@ -27,6 +27,22 @@ export interface IllustrationMedia {
   character: 'mokomo' | 'mokoko' | 'both';
   isVideo: boolean;
   dateValue: number;
+}
+
+export interface ComicPage {
+  filename: string;
+  url: string;
+  number: number;
+}
+
+export interface ComicWork {
+  id: string;
+  artistId: string;
+  artist: IllustrationMedia['artist'];
+  title: string;
+  dateLabel: string;
+  dateValue: number;
+  pages: ComicPage[];
 }
 
 export function getScheduleImages(): ScheduleImage[] {
@@ -95,4 +111,39 @@ export function getIllustrationMedia(options: { webpOnly?: boolean } = {}): Illu
     })
     .filter((item): item is IllustrationMedia => item !== null)
     .sort((a, b) => b.dateValue - a.dateValue);
+}
+
+export function getComicWorks(): ComicWork[] {
+  const works = new Map<string, ComicWork>();
+
+  for (const filename of readdirSync('public/images/illustrations')) {
+    const match = filename.match(comicFilenamePattern);
+    if (!match) continue;
+    const [, rawArtistId, year, month, day, number, title] = match;
+    const artistId = rawArtistId.toLowerCase();
+    const date = `${year}${month}${day}`;
+    const id = `${artistId}_${date}_${title}`;
+    let work = works.get(id);
+    if (!work) {
+      work = {
+        id,
+        artistId,
+        artist: artists[artistId as keyof typeof artists],
+        title,
+        dateLabel: `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)}`,
+        dateValue: Number(date),
+        pages: [],
+      };
+      works.set(id, work);
+    }
+    work.pages.push({
+      filename,
+      url: withBase(`/images/illustrations/${encodeURIComponent(filename)}`),
+      number: Number(number),
+    });
+  }
+
+  return Array.from(works.values())
+    .map((work) => ({ ...work, pages: work.pages.sort((a, b) => a.number - b.number) }))
+    .sort((a, b) => b.dateValue - a.dateValue || a.artistId.localeCompare(b.artistId) || a.title.localeCompare(b.title));
 }

@@ -1,4 +1,9 @@
 export const artists = {
+  usachanget: {
+    name: 'usachanGET',
+    url: 'https://x.com/USC_GT',
+  },
+
   kikuri: {
     name: 'きくり',
     url: 'https://x.com/kikury_',

@@ -1,4 +1,4 @@
-import { scheduleFilenamePattern, illustrationFilenamePattern } from '../src/utils/mediaFilenames.ts';
+import { scheduleFilenamePattern, illustrationFilenamePattern, comicFilenamePattern } from '../src/utils/mediaFilenames.ts';
 import { readdirSync } from 'node:fs';
 import { artists } from '../src/data/artists.ts';
 import { resolve } from 'node:path';
@@ -8,6 +8,7 @@ const illustrationDirectory = resolve(root, 'public/images/illustrations');
 const scheduleDirectory = resolve(root, 'public/images/schedule');
 const artistIds = new Set(Object.keys(artists));
 const usedArtistIds = new Set();
+const comicPages = new Map();
 const errors = [];
 
 function isRealDate(yearText, monthText, dayText) {
@@ -26,9 +27,10 @@ const illustrationFiles = readdirSync(illustrationDirectory, { withFileTypes: tr
   .map((entry) => entry.name);
 
 for (const filename of illustrationFiles) {
-  const match = filename.match(illustrationFilenamePattern);
+  const comicMatch = filename.match(comicFilenamePattern);
+  const match = filename.match(illustrationFilenamePattern) ?? comicMatch;
   if (!match) {
-    errors.push(`Illustrations: ファイル名の形式が違います: ${filename}`);
+    errors.push(`Illustrations / Comics: ファイル名の形式が違います: ${filename}`);
     continue;
   }
 
@@ -42,6 +44,29 @@ for (const filename of illustrationFiles) {
 
   if (!isRealDate(year, month, day)) {
     errors.push(`Illustrations: 日付が正しくありません: ${filename}`);
+  }
+
+  if (comicMatch) {
+    const [, , , , , pageNumber, title] = comicMatch;
+    if (!title.trim()) {
+      errors.push(`Comics: タイトルを入力してください: ${filename}`);
+    }
+    const workId = `${artistId}_${year}${month}${day}_${title}`;
+    const pages = comicPages.get(workId) ?? new Map();
+    const number = Number(pageNumber);
+    if (pages.has(number)) {
+      errors.push(`Comics: ページ番号が重複しています: ${filename}`);
+    }
+    pages.set(number, filename);
+    comicPages.set(workId, pages);
+  }
+}
+
+for (const [workId, pages] of comicPages) {
+  for (let number = 1; number <= pages.size; number += 1) {
+    if (!pages.has(number)) {
+      errors.push(`Comics: ${workId} のページ ${String(number).padStart(2, '0')} がありません。`);
+    }
   }
 }
 
@@ -74,4 +99,5 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`画像ファイル確認完了: Illustrations ${illustrationFiles.length}件 / Schedule ${scheduleFiles.length}件`);
+const comicPageCount = Array.from(comicPages.values()).reduce((count, pages) => count + pages.size, 0);
+console.log(`画像ファイル確認完了: Illustrations ${illustrationFiles.length - comicPageCount}件 / Comics ${comicPages.size}作品 / Schedule ${scheduleFiles.length}件`);
