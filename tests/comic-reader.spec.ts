@@ -12,14 +12,31 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     const reader = page.locator('#comic-reader');
     const next = reader.getByRole('button', { name: 'Next page' });
     const back = reader.getByRole('button', { name: 'Back to previous page' });
-    const zoom = reader.getByRole('button', { name: 'Zoom' });
+    const zoom = reader.locator('.comic-reader-zoom');
     await expect(next).toHaveText(/Next/);
     await expect(back).toHaveText(/Back/);
     await expect(back).toBeDisabled();
+    for (const button of [next, back]) {
+      const arrow = await button.locator('.comic-reader-arrow').boundingBox();
+      const label = await button.locator('.comic-reader-button-label').boundingBox();
+      expect(arrow).not.toBeNull();
+      expect(label).not.toBeNull();
+      if (viewport.width > 700) {
+        expect(arrow!.y + arrow!.height).toBeLessThanOrEqual(label!.y);
+      } else if (button === next) {
+        expect(arrow!.x + arrow!.width).toBeLessThanOrEqual(label!.x);
+      } else {
+        expect(label!.x + label!.width).toBeLessThanOrEqual(arrow!.x);
+      }
+    }
+    await expect(zoom).toHaveText('Zoom in');
     await zoom.click();
-    await expect(zoom).toHaveAttribute('aria-pressed', 'true');
+    await expect(zoom).toHaveText('Zoom out');
+    await zoom.click();
+    await expect(zoom).toHaveText('Zoom in');
+    await zoom.click();
     await next.click();
-    await expect(zoom).toHaveAttribute('aria-pressed', 'false');
+    await expect(zoom).toHaveText('Zoom in');
     await expect(back).toBeEnabled();
     await back.click();
     await expect(back).toBeDisabled();

@@ -12,7 +12,7 @@ import MediaCloseIcon from './MediaCloseIcon.astro';
       </p>
     </div>
     <div class="comic-reader-actions">
-      <button type="button" class="comic-reader-zoom" lang="en" aria-pressed="false">Zoom</button>
+      <button type="button" class="comic-reader-zoom" lang="en">Zoom in</button>
       <button type="button" class="comic-reader-close" aria-label="漫画を閉じる"><MediaCloseIcon /></button>
     </div>
   </div>
@@ -40,8 +40,8 @@ import MediaCloseIcon from './MediaCloseIcon.astro';
         <span class="comic-reader-count-spoken"></span>
       </p>
       <button type="button" class="comic-reader-previous" lang="en" aria-label="Back to previous page">
-        <span class="comic-reader-button-label">Back</span>
         <span class="comic-reader-arrow" aria-hidden="true">›</span>
+        <span class="comic-reader-button-label">Back</span>
       </button>
     </nav>
   </div>
@@ -124,7 +124,7 @@ import MediaCloseIcon from './MediaCloseIcon.astro';
   }
 
   .comic-reader button:hover:not(:disabled):not(.comic-reader-close),
-  .comic-reader-zoom[aria-pressed='true'] {
+  .comic-reader-zoom.is-zoomed {
     background: rgba(255, 255, 255, 0.16);
   }
 
@@ -285,6 +285,10 @@ import MediaCloseIcon from './MediaCloseIcon.astro';
       transform: none;
       border: 1px solid rgba(255, 255, 255, 0.4);
       border-radius: 999px;
+    }
+
+    .comic-reader-previous .comic-reader-arrow {
+      order: 1;
     }
 
     .comic-reader-arrow {

@@ -49,7 +49,8 @@ export function setupComicReader() {
     zoomed = value;
     stage.classList.toggle('is-zoomed', value);
     stage.tabIndex = value ? 0 : -1;
-    zoomButton.setAttribute('aria-pressed', String(value));
+    zoomButton.classList.toggle('is-zoomed', value);
+    zoomButton.textContent = value ? 'Zoom out' : 'Zoom in';
     sizePage();
     stage.scrollLeft = value ? (stage.scrollWidth - stage.clientWidth) / 2 : 0;
     stage.scrollTop = value ? (stage.scrollHeight - stage.clientHeight) / 2 : 0;
