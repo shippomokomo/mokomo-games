@@ -21,6 +21,8 @@ export function setupComicReader() {
   const stage = requiredElement<HTMLElement>(dialog, '.comic-reader-stage');
   const pageFrame = requiredElement<HTMLElement>(dialog, '.comic-reader-page');
   const image = requiredElement<HTMLImageElement>(dialog, '.comic-reader-image');
+  const feedback = requiredElement<HTMLElement>(dialog, '.comic-reader-feedback');
+  const retryButton = requiredElement<HTMLButtonElement>(dialog, '.comic-reader-retry');
   const closeButton = requiredElement<HTMLButtonElement>(dialog, '.comic-reader-close');
   const zoomButton = requiredElement<HTMLButtonElement>(dialog, '.comic-reader-zoom');
   const nextButton = requiredElement<HTMLButtonElement>(dialog, '.comic-reader-next');
@@ -58,6 +60,9 @@ export function setupComicReader() {
     if (!page) return;
     current = index;
     setZoom(false);
+    feedback.hidden = true;
+    image.hidden = false;
+    zoomButton.disabled = false;
     image.width = page.width;
     image.height = page.height;
     image.alt = `${title.textContent}、${page.number}ページ目`;
@@ -111,10 +116,34 @@ export function setupComicReader() {
   zoomButton.addEventListener('click', () => setZoom(!zoomed));
   closeButton.addEventListener('click', () => dialog.close());
 
+  image.addEventListener('error', () => {
+    if (!dialog.open || !pages[current]) return;
+    setZoom(false);
+    image.hidden = true;
+    feedback.hidden = false;
+    if (document.activeElement === zoomButton) retryButton.focus();
+    zoomButton.disabled = true;
+  });
+
+  retryButton.addEventListener('click', () => {
+    const page = pages[current];
+    if (!page) return;
+    const url = new URL(page.url, window.location.href);
+    url.searchParams.set('retry', String(Date.now()));
+    feedback.hidden = true;
+    image.hidden = false;
+    zoomButton.disabled = false;
+    stage.focus({ preventScroll: true });
+    image.src = url.href;
+  });
+
   dialog.addEventListener('close', () => {
     document.body.classList.remove('comic-reader-open');
     image.removeAttribute('src');
     image.alt = '';
+    feedback.hidden = true;
+    image.hidden = false;
+    zoomButton.disabled = false;
     pages = [];
     setZoom(false);
     trigger?.focus();
