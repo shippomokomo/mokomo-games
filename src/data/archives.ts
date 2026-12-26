@@ -175,6 +175,7 @@ export const games = [
   { title: 'Mina the Hollower', url: 'https://youtube.com/playlist?list=PLnacVyptWBIat2qBnHV9BGMbAPy5yBl8F' },
   { title: 'MOLE', url: 'https://www.youtube.com/live/5sFXTSFlqe4' },
   { title: 'Moncage', url: 'https://youtube.com/live/gyryFergYSI' },
+  { title: 'MONOMOON', url: 'https://youtube.com/playlist?list=PLfZuC697YUNc' },
   { title: 'MONOWAVE', url: 'https://youtube.com/playlist?list=PLnacVyptWBIZpPBYhkZpm-u_4iyzi4GS9&si=L0P6h8Sg6w_HAkiy', sponsored: true },
   { title: "A Monster's Expedition", url: 'https://youtube.com/playlist?list=PLnacVyptWBIbfRK3d-KvX5qxxf_GF8kaO' },
   { title: 'Monument Valley 3', url: 'https://youtube.com/live/D11G2YqIk-4' },
